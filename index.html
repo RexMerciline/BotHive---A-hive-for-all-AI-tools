@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools Hub - Discover & Explore AI Applications</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .tool-card:hover { transform: translateY(-2px); }
+        .comparison-table { max-height: 500px; overflow-y: auto; }
+        .modal-backdrop { backdrop-filter: blur(4px); }
+        .star-rating { color: #fbbf24; }
+        .trending-badge { animation: pulse 2s infinite; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-robot text-white text-2xl mr-3"></i>
+                    <h1 class="text-white text-xl font-bold">AI Tools Hub</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleModal('submitModal')" class="text-white hover:text-gray-200">
+                        <i class="fas fa-plus mr-2"></i>Submit Tool
+                    </button>
+                    <button onclick="toggleModal('compareModal')" class="text-white hover:text-gray-200">
+                        <i class="fas fa-balance-scale mr-2"></i>Compare
+                    </button>
+                    <button onclick="toggleBookmarks()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-bookmark mr-2"></i>Bookmarks (<span id="bookmarkCount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-4">Discover the Best AI Tools</h2>
+            <p class="text-xl mb-8">Your ultimate directory for AI applications, from text generation to image creation</p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto mb-8">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search AI tools..." 
+                           class="w-full px-6 py-3 text-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <i class="fas fa-search absolute right-4 top-4 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Filter Options -->
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <select id="categoryFilter" class="px-4 py-2 text-gray-800 rounded-lg">
+                    <option value="">All Categories</option>
+                    <option value="text">Text & Writing</option>
+                    <option value="image">Image Generation</option>
+                    <option value="video">Video Creation</option>
+                    <option value="coding">Coding & Development</option>
+                    <option value="business">Business & Productivity</option>
+                    <option value="audio">Audio & Voice</option>
+                </select>
+                <select id="pricingFilter" class="px-4 py-2 text-gray-800 rounded-lg">
+                    <option value="">All Pricing</option>
+                    <option value="free">Free</option>
+                    <option value="freemium">Freemium</option>
+                    <option value="paid">Paid</option>
+                </select>
+                <select id="sortBy" class="px-4 py-2 text-gray-800 rounded-lg">
+                    <option value="popularity">Sort by Popularity</option>
+                    <option value="rating">Sort by Rating</option>
+                    <option value="newest">Newest First</option>
+                    <option value="name">Alphabetical</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <!-- AI of the Day -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-bold mb-4 text-purple-600">
+                        <i class="fas fa-star mr-2"></i>AI Tool of the Day
+                    </h3>
+                    <div id="aiOfTheDay">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Trending Tools -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-bold mb-4 text-orange-600">
+                        <i class="fas fa-fire mr-2"></i>Trending Now
+                    </h3>
+                    <div id="trendingTools">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Newsletter Signup -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-bold mb-4 text-blue-600">
+                        <i class="fas fa-envelope mr-2"></i>Weekly Newsletter
+                    </h3>
+                    <p class="text-gray-600 mb-4">Get the top 5 new AI tools every week</p>
+                    <div class="space-y-3">
+                        <input type="email" id="newsletterEmail" placeholder="Enter your email" 
+                               class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                        <button onclick="subscribeNewsletter()" 
+                                class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition">
+                            Subscribe
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Grid -->
+            <div class="lg:col-span-3">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">AI Tools Directory</h2>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="toggleView('grid')" id="gridViewBtn" class="p-2 bg-blue-500 text-white rounded">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button onclick="toggleView('list')" id="listViewBtn" class="p-2 bg-gray-300 text-gray-700 rounded">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Tools will be populated by JavaScript -->
+                </div>
+
+                <div id="noResults" class="hidden text-center py-12">
+                    <i class="fas fa-search text-gray-400 text-6xl mb-4"></i>
+                    <p class="text-gray-500 text-xl">No tools found matching your criteria</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Submit Tool Modal -->
+    <div id="submitModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800">Submit AI Tool</h3>
+                        <button onclick="toggleModal('submitModal')" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-2xl"></i>
+                        </button>
+                    </div>
+                    
+                    <form id="submitToolForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tool Name</label>
+                                <input type="text" id="toolName" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Website URL</label>
+                                <input type="url" id="toolUrl" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea id="toolDescription" rows="3" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300" required></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="toolCategory" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+                                    <option value="">Select Category</option>
+                                    <option value="text">Text & Writing</option>
+                                    <option value="image">Image Generation</option>
+                                    <option value="video">Video Creation</option>
+                                    <option value="coding">Coding & Development</option>
+                                    <option value="business">Business & Productivity</option>
+                                    <option value="audio">Audio & Voice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pricing Model</label>
+                                <select id="toolPricing" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300" required>
+                                    <option value="">Select Pricing</option>
+                                    <option value="free">Free</option>
+                                    <option value="freemium">Freemium</option>
+                                    <option value="paid">Paid</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tags (comma-separated)</label>
+                            <input type="text" id="toolTags" placeholder="e.g., chatbot, AI assistant, text generation" 
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                        </div>
+                        
+                        <div class="flex justify-end space-x-4 pt-4">
+                            <button type="button" onclick="toggleModal('submitModal')" 
+                                    class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition">
+                                Cancel
+                            </button>
+                            <button type="submit" 
+                                    class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                                Submit Tool
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div id="compareModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-screen overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800">Compare AI Tools</h3>
+                        <button onclick="toggleModal('compareModal')" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-2xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select First Tool</label>
+                            <select id="compareTool1" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                <option value="">Choose a tool...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Second Tool</label>
+                            <select id="compareTool2" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                <option value="">Choose a tool...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="comparisonTable" class="comparison-table">
+                        <!-- Comparison table will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tool Detail Modal -->
+    <div id="toolModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-screen overflow-y-auto">
+                <div id="toolModalContent" class="p-6">
+                    <!-- Tool details will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample AI Tools Data
+        const aiTools = [
+            {
+                id: 1, name: "ChatGPT", description: "Conversational AI for text generation, coding assistance, and creative writing", 
+                category: "text", pricing: "freemium", url: "https://chat.openai.com", 
+                tags: ["chatbot", "text generation", "coding", "writing"], rating: 4.8, reviews: 1250, clicks: 15420,
+                features: ["Advanced conversational AI", "Code generation", "Multiple languages", "API access"],
+                dateAdded: "2023-01-15"
+            },
+            {
+                id: 2, name: "Midjourney", description: "AI-powered image generation from text descriptions", 
+                category: "image", pricing: "paid", url: "https://midjourney.com", 
+                tags: ["image generation", "art", "creative"], rating: 4.7, reviews: 890, clicks: 12340,
+                features: ["High-quality image generation", "Discord integration", "Commercial usage rights", "Style variations"],
+                dateAdded: "2023-02-20"
+            },
+            {
+                id: 3, name: "GitHub Copilot", description: "AI pair programmer that suggests code completions", 
+                category: "coding", pricing: "paid", url: "https://github.com/features/copilot", 
+                tags: ["coding", "programming", "autocomplete"], rating: 4.6, reviews: 720, clicks: 9870,
+                features: ["Code completion", "Multiple languages", "IDE integration", "Context-aware suggestions"],
+                dateAdded: "2023-01-10"
+            },
+            {
+                id: 4, name: "Runway ML", description: "Creative tools for video editing and generation powered by AI", 
+                category: "video", pricing: "freemium", url: "https://runwayml.com", 
+                tags: ["video editing", "creative", "generation"], rating: 4.5, reviews: 450, clicks: 7650,
+                features: ["AI video generation", "Magic tools", "Collaborative editing", "Real-time processing"],
+                dateAdded: "2023-03-01"
+            },
+            {
+                id: 5, name: "Jasper AI", description: "AI writing assistant for marketing content and copywriting", 
+                category: "text", pricing: "paid", url: "https://jasper.ai", 
+                tags: ["writing", "marketing", "copywriting"], rating: 4.4, reviews: 680, clicks: 8920,
+                features: ["Marketing copy generation", "Brand voice training", "SEO optimization", "Team collaboration"],
+                dateAdded: "2023-01-25"
+            },
+            {
+                id: 6, name: "DALL-E 2", description: "Create realistic images and art from text descriptions", 
+                category: "image", pricing: "freemium", url: "https://openai.com/dall-e-2", 
+                tags: ["image generation", "art", "creative", "OpenAI"], rating: 4.6, reviews: 920, clicks: 11230,
+                features: ["High-resolution images", "Inpainting capabilities", "Style transfer", "Commercial rights"],
+                dateAdded: "2023-02-10"
+            },
+            {
+                id: 7, name: "Notion AI", description: "AI-powered writing assistant integrated into Notion workspace", 
+                category: "business", pricing: "freemium", url: "https://notion.so/ai", 
+                tags: ["productivity", "writing", "workspace"], rating: 4.3, reviews: 540, clicks: 6780,
+                features: ["Content generation", "Workspace integration", "Task automation", "Knowledge base"],
+                dateAdded: "2023-03-15"
+            },
+            {
+                id: 8, name: "ElevenLabs", description: "AI voice synthesis and cloning with natural-sounding speech", 
+                category: "audio", pricing: "freemium", url: "https://elevenlabs.io", 
+                tags: ["voice synthesis", "audio", "speech"], rating: 4.7, reviews: 380, clicks: 5640,
+                features: ["Voice cloning", "Multiple languages", "Emotional control", "Real-time generation"],
+                dateAdded: "2023-02-28"
+            },
+            {
+                id: 9, name: "Canva AI", description: "Design platform with AI-powered features for graphics and presentations", 
+                category: "image", pricing: "freemium", url: "https://canva.com", 
+                tags: ["design", "graphics", "presentations"], rating: 4.2, reviews: 760, clicks: 9450,
+                features: ["Template generation", "Background removal", "Magic resize", "Brand kit integration"],
+                dateAdded: "2023-01-30"
+            },
+            {
+                id: 10, name: "Replit Ghostwriter", description: "AI coding assistant for collaborative programming", 
+                category: "coding", pricing: "freemium", url: "https://replit.com", 
+                tags: ["coding", "collaboration", "education"], rating: 4.1, reviews: 290, clicks: 4320,
+                features: ["Code completion", "Collaborative coding", "Multiple languages", "Educational tools"],
+                dateAdded: "2023-03-05"
+            },
+            {
+                id: 11, name: "Synthesia", description: "Create AI videos with virtual presenters from text scripts", 
+                category: "video", pricing: "paid", url: "https://synthesia.io", 
+                tags: ["video generation", "avatars", "presentation"], rating: 4.4, reviews: 320, clicks: 5890,
+                features: ["AI avatars", "Multi-language support", "Custom backgrounds", "Brand integration"],
+                dateAdded: "2023-02-15"
+            },
+            {
+                id: 12, name: "Grammarly", description: "AI-powered writing assistant for grammar and style improvement", 
+                category: "text", pricing: "freemium", url: "https://grammarly.com", 
+                tags: ["writing", "grammar", "editing"], rating: 4.5, reviews: 1100, clicks: 13670,
+                features: ["Grammar checking", "Style suggestions", "Plagiarism detection", "Tone adjustment"],
+                dateAdded: "2023-01-05"
+            }
+        ];
+
+        // State management
+        let filteredTools = [...aiTools];
+        let bookmarkedTools = JSON.parse(localStorage.getItem('bookmarkedTools')) || [];
+        let userRatings = JSON.parse(localStorage.getItem('userRatings')) || {};
+        let currentView = 'grid';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTools();
+            setupEventListeners();
+            updateBookmarkCount();
+            setAIOfTheDay();
+            renderTrendingTools();
+            populateCompareSelects();
+        });
+
+        // Event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterTools);
+            document.getElementById('categoryFilter').addEventListener('change', filterTools);
+            document.getElementById('pricingFilter').addEventListener('change', filterTools);
+            document.getElementById('sortBy').addEventListener('change', filterTools);
+            
+            document.getElementById('submitToolForm').addEventListener('submit', handleToolSubmission);
+            
+            // Compare tool selectors
+            document.getElementById('compareTool1').addEventListener('change', updateComparison);
+            document.getElementById('compareTool2').addEventListener('change', updateComparison);
+        }
+
+        // Filter and search functionality
+        function filterTools() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const pricing = document.getElementById('pricingFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            filteredTools = aiTools.filter(tool => {
+                const matchesSearch = tool.name.toLowerCase().includes(searchTerm) || 
+                                    tool.description.toLowerCase().includes(searchTerm) ||
+                                    tool.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                const matchesCategory = !category || tool.category === category;
+                const matchesPricing = !pricing || tool.pricing === pricing;
+                
+                return matchesSearch && matchesCategory && matchesPricing;
+            });
+
+            // Sort tools
+            filteredTools.sort((a, b) => {
+                switch(sortBy) {
+                    case 'rating': return b.rating - a.rating;
+                    case 'newest': return new Date(b.dateAdded) - new Date(a.dateAdded);
+                    case 'name': return a.name.localeCompare(b.name);
+                    case 'popularity':
+                    default: return b.clicks - a.clicks;
+                }
+            });
+
+            renderTools();
+        }
+
+        // Render tools in the grid
+        function renderTools() {
+            const toolsGrid = document.getElementById('toolsGrid');
+            const noResults = document.getElementById('noResults');
+
+            if (filteredTools.length === 0) {
+                toolsGrid.style.display = 'none';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            toolsGrid.style.display = 'grid';
+
+            const toolsHTML = filteredTools.map(tool => {
+                const isBookmarked = bookmarkedTools.includes(tool.id);
+                const userRating = userRatings[tool.id] || 0;
+                const pricingColor = tool.pricing === 'free' ? 'green' : tool.pricing === 'freemium' ? 'blue' : 'purple';
+                
+                return `
+                    <div class="tool-card bg-white rounded-lg shadow-md p-6 transition-all duration-200 hover:shadow-lg">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">${tool.name}</h3>
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-${pricingColor}-100 text-${pricingColor}-800 px-2 py-1 rounded-full text-xs font-medium">
+                                    ${tool.pricing.charAt(0).toUpperCase() + tool.pricing.slice(1)}
+                                </span>
+                                <button onclick="toggleBookmark(${tool.id})" class="text-gray-400 hover:text-red-500">
+                                    <i class="fas fa-bookmark ${isBookmarked ? 'text-red-500' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <p class="text-gray-600 mb-4 line-clamp-2">${tool.description}</p>
+                        
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${tool.tags.slice(0, 3).map(tag => `
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs">${tag}</span>
+                            `).join('')}
+                            ${tool.tags.length > 3 ? `<span class="text-gray-500 text-xs">+${tool.tags.length - 3} more</span>` : ''}
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="star-rating mr-2">
+                                    ${generateStars(tool.rating)}
+                                </div>
+                                <span class="text-sm text-gray-600">${tool.rating} (${tool.reviews})</span>
+                            </div>
+                            <span class="text-sm text-gray-500">${tool.clicks} clicks</span>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button onclick="visitTool(${tool.id})" 
+                                    class="flex-1 bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition">
+                                <i class="fas fa-external-link-alt mr-2"></i>Visit
+                            </button>
+                            <button onclick="showToolDetails(${tool.id})" 
+                                    class="bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 transition">
+                                Details
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Rate this tool:</span>
+                                <div class="flex space-x-1">
+                                    ${[1,2,3,4,5].map(rating => `
+                                        <button onclick="rateTool(${tool.id}, ${rating})" 
+                                                class="text-gray-300 hover:text-yellow-400 ${userRating >= rating ? 'text-yellow-400' : ''}">
+                                            <i class="fas fa-star"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            toolsGrid.innerHTML = toolsHTML;
+        }
+
+        // Generate star rating display
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            for (let i = fullStars + (hasHalfStar ? 1 : 0); i < 5; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        // Bookmark functionality
+        function toggleBookmark(toolId) {
+            const index = bookmarkedTools.indexOf(toolId);
+            if (index === -1) {
+                bookmarkedTools.push(toolId);
+            } else {
+                bookmarkedTools.splice(index, 1);
+            }
+            
+            localStorage.setItem('bookmarkedTools', JSON.stringify(bookmarkedTools));
+            updateBookmarkCount();
+            renderTools();
+        }
+
+        function updateBookmarkCount() {
+            document.getElementById('bookmarkCount').textContent = bookmarkedTools.length;
+        }
+
+        function toggleBookmarks() {
+            const isShowingBookmarks = document.getElementById('categoryFilter').value === 'bookmarks';
+            
+            if (isShowingBookmarks) {
+                // Show all tools
+                filteredTools = [...aiTools];
+                document.getElementById('categoryFilter').value = '';
+            } else {
+                // Show only bookmarked tools
+                filteredTools = aiTools.filter(tool => bookmarkedTools.includes(tool.id));
+                document.getElementById('categoryFilter').value = 'bookmarks';
+            }
+            
+            renderTools();
+        }
+
+        // Rating functionality
+        function rateTool(toolId, rating) {
+            userRatings[toolId] = rating;
+            localStorage.setItem('userRatings', JSON.stringify(userRatings));
+            renderTools();
+        }
+
+        // Visit tool functionality
+        function visitTool(toolId) {
+            const tool = aiTools.find(t => t.id === toolId);
+            if (tool) {
+                // Increment click count
+                tool.clicks++;
+                window.open(tool.url, '_blank');
+            }
+        }
+
+        // AI of the Day functionality
+        function setAIOfTheDay() {
+            const today = new Date().toDateString();
+            const savedDate = localStorage.getItem('aiOfTheDayDate');
+            const savedTool = localStorage.getItem('aiOfTheDay');
+
+            let toolOfTheDay;
+            if (savedDate === today && savedTool) {
+                toolOfTheDay = JSON.parse(savedTool);
+            } else {
+                // Select a random tool
+                toolOfTheDay = aiTools[Math.floor(Math.random() * aiTools.length)];
+                localStorage.setItem('aiOfTheDay', JSON.stringify(toolOfTheDay));
+                localStorage.setItem('aiOfTheDayDate', today);
+            }
+
+            const aiOfTheDayContainer = document.getElementById('aiOfTheDay');
+            aiOfTheDayContainer.innerHTML = `
+                <div class="text-center">
+                    <h4 class="font-bold text-lg mb-2">${toolOfTheDay.name}</h4>
+                    <p class="text-gray-600 text-sm mb-3">${toolOfTheDay.description}</p>
+                    <div class="flex justify-center mb-3">
+                        <div class="star-rating">
+                            ${generateStars(toolOfTheDay.rating)}
+                        </div>
+                    </div>
+                    <button onclick="visitTool(${toolOfTheDay.id})" 
+                            class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition w-full">
+                        Try Now
+                    </button>
+                </div>
+            `;
+        }
+
+        // Trending tools functionality
+        function renderTrendingTools() {
+            const trending = [...aiTools]
+                .sort((a, b) => b.clicks - a.clicks)
+                .slice(0, 5);
+
+            const trendingContainer = document.getElementById('trendingTools');
+            trendingContainer.innerHTML = trending.map((tool, index) => `
+                <div class="flex items-center space-x-3 mb-3 p-2 hover:bg-gray-50 rounded cursor-pointer" onclick="showToolDetails(${tool.id})">
+                    <div class="flex-shrink-0">
+                        <span class="trending-badge bg-orange-100 text-orange-800 text-xs font-bold px-2 py-1 rounded-full">
+                            #${index + 1}
+                        </span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">${tool.name}</p>
+                        <p class="text-xs text-gray-500">${tool.clicks} clicks</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Newsletter functionality
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletterEmail').value;
+            if (!email) {
+                alert('Please enter your email address');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            // Save subscription (in a real app, this would go to a server)
+            const subscribers = JSON.parse(localStorage.getItem('newsletterSubscribers')) || [];
+            if (!subscribers.includes(email)) {
+                subscribers.push(email);
+                localStorage.setItem('newsletterSubscribers', JSON.stringify(subscribers));
+                alert('Successfully subscribed to the newsletter!');
+                document.getElementById('newsletterEmail').value = '';
+            } else {
+                alert('You are already subscribed!');
+            }
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Tool submission functionality
+        function handleToolSubmission(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('toolName').value,
+                url: document.getElementById('toolUrl').value,
+                description: document.getElementById('toolDescription').value,
+                category: document.getElementById('toolCategory').value,
+                pricing: document.getElementById('toolPricing').value,
+                tags: document.getElementById('toolTags').value.split(',').map(tag => tag.trim()).filter(tag => tag)
+            };
+            
+            // Create new tool object
+            const newTool = {
+                id: Date.now(),
+                name: formData.name,
+                description: formData.description,
+                category: formData.category,
+                pricing: formData.pricing,
+                url: formData.url,
+                tags: formData.tags,
+                rating: 0,
+                reviews: 0,
+                clicks: 0,
+                features: [],
+                dateAdded: new Date().toISOString().split('T')[0]
+            };
+            
+            // Add to tools array (in a real app, this would go to a server)
+            aiTools.unshift(newTool);
+            filteredTools = [...aiTools];
+            
+            // Reset form and close modal
+            document.getElementById('submitToolForm').reset();
+            toggleModal('submitModal');
+            renderTools();
+            
+            alert('Tool submitted successfully! It will be reviewed and added to the directory.');
+        }
+
+        // Comparison functionality
+        function populateCompareSelects() {
+            const select1 = document.getElementById('compareTool1');
+            const select2 = document.getElementById('compareTool2');
+            
+            const options = aiTools.map(tool => 
+                `<option value="${tool.id}">${tool.name}</option>`
+            ).join('');
+            
+            select1.innerHTML = '<option value="">Choose a tool...</option>' + options;
+            select2.innerHTML = '<option value="">Choose a tool...</option>' + options;
+        }
+
+        function updateComparison() {
+            const tool1Id = parseInt(document.getElementById('compareTool1').value);
+            const tool2Id = parseInt(document.getElementById('compareTool2').value);
+            
+            if (!tool1Id || !tool2Id) {
+                document.getElementById('comparisonTable').innerHTML = '<p class="text-gray-500 text-center py-8">Please select two tools to compare</p>';
+                return;
+            }
+            
+            const tool1 = aiTools.find(t => t.id === tool1Id);
+            const tool2 = aiTools.find(t => t.id === tool2Id);
+            
+            document.getElementById('comparisonTable').innerHTML = `
+                <div class="grid grid-cols-3 gap-4 text-sm">
+                    <div class="font-medium text-gray-700">Feature</div>
+                    <div class="font-medium text-center">${tool1.name}</div>
+                    <div class="font-medium text-center">${tool2.name}</div>
+                    
+                    <div class="py-2 border-t">Category</div>
+                    <div class="py-2 border-t text-center">${tool1.category}</div>
+                    <div class="py-2 border-t text-center">${tool2.category}</div>
+                    
+                    <div class="py-2">Pricing</div>
+                    <div class="py-2 text-center">${tool1.pricing}</div>
+                    <div class="py-2 text-center">${tool2.pricing}</div>
+                    
+                    <div class="py-2">Rating</div>
+                    <div class="py-2 text-center">${tool1.rating}/5 ⭐</div>
+                    <div class="py-2 text-center">${tool2.rating}/5 ⭐</div>
+                    
+                    <div class="py-2">Reviews</div>
+                    <div class="py-2 text-center">${tool1.reviews}</div>
+                    <div class="py-2 text-center">${tool2.reviews}</div>
+                    
+                    <div class="py-2">Popularity</div>
+                    <div class="py-2 text-center">${tool1.clicks} clicks</div>
+                    <div class="py-2 text-center">${tool2.clicks} clicks</div>
+                    
+                    <div class="py-2">Features</div>
+                    <div class="py-2">
+                        ${tool1.features.map(f => `<div class="mb-1">✓ ${f}</div>`).join('') || 'No features listed'}
+                    </div>
+                    <div class="py-2">
+                        ${tool2.features.map(f => `<div class="mb-1">✓ ${f}</div>`).join('') || 'No features listed'}
+                    </div>
+                    
+                    <div class="py-2 border-t">Actions</div>
+                    <div class="py-2 border-t text-center">
+                        <button onclick="visitTool(${tool1.id})" class="bg-blue-500 text-white px-3 py-1 rounded text-xs hover:bg-blue-600">
+                            Visit ${tool1.name}
+                        </button>
+                    </div>
+                    <div class="py-2 border-t text-center">
+                        <button onclick="visitTool(${tool2.id})" class="bg-blue-500 text-white px-3 py-1 rounded text-xs hover:bg-blue-600">
+                            Visit ${tool2.name}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Tool detail modal
+        function showToolDetails(toolId) {
+            const tool = aiTools.find(t => t.id === toolId);
+            if (!tool) return;
+            
+            const isBookmarked = bookmarkedTools.includes(tool.id);
+            const userRating = userRatings[tool.id] || 0;
+            
+            document.getElementById('toolModalContent').innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-3xl font-bold text-gray-800">${tool.name}</h3>
+                    <button onclick="toggleModal('toolModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold mb-3">Description</h4>
+                            <p class="text-gray-600">${tool.description}</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold mb-3">Features</h4>
+                            ${tool.features.length > 0 ? 
+                                tool.features.map(feature => `<div class="flex items-center mb-2"><i class="fas fa-check text-green-500 mr-2"></i>${feature}</div>`).join('')
+                                : '<p class="text-gray-500">No features listed</p>'
+                            }
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold mb-3">Tags</h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${tool.tags.map(tag => `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">${tag}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                            <h4 class="text-lg font-semibold mb-4">Tool Information</h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Category:</span>
+                                    <span class="font-medium">${tool.category}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Pricing:</span>
+                                    <span class="font-medium">${tool.pricing}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Rating:</span>
+                                    <div class="flex items-center">
+                                        <div class="star-rating mr-2">${generateStars(tool.rating)}</div>
+                                        <span>${tool.rating}/5</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Reviews:</span>
+                                    <span class="font-medium">${tool.reviews}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Popularity:</span>
+                                    <span class="font-medium">${tool.clicks} clicks</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button onclick="visitTool(${tool.id})" 
+                                    class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition text-lg font-medium">
+                                <i class="fas fa-external-link-alt mr-2"></i>Visit ${tool.name}
+                            </button>
+                            
+                            <button onclick="toggleBookmark(${tool.id}); showToolDetails(${tool.id})" 
+                                    class="w-full ${isBookmarked ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-500 hover:bg-gray-600'} text-white py-2 rounded-lg transition">
+                                <i class="fas fa-bookmark mr-2"></i>${isBookmarked ? 'Remove Bookmark' : 'Add Bookmark'}
+                            </button>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="text-gray-700">Your Rating:</span>
+                                <div class="flex space-x-1">
+                                    ${[1,2,3,4,5].map(rating => `
+                                        <button onclick="rateTool(${tool.id}, ${rating}); showToolDetails(${tool.id})" 
+                                                class="text-gray-300 hover:text-yellow-400 ${userRating >= rating ? 'text-yellow-400' : ''}">
+                                            <i class="fas fa-star"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            toggleModal('toolModal');
+        }
+
+        // View toggle functionality
+        function toggleView(view) {
+            currentView = view;
+            const gridBtn = document.getElementById('gridViewBtn');
+            const listBtn = document.getElementById('listViewBtn');
+            const toolsGrid = document.getElementById('toolsGrid');
+            
+            if (view === 'grid') {
+                gridBtn.classList.remove('bg-gray-300', 'text-gray-700');
+                gridBtn.classList.add('bg-blue-500', 'text-white');
+                listBtn.classList.remove('bg-blue-500', 'text-white');
+                listBtn.classList.add('bg-gray-300', 'text-gray-700');
+                toolsGrid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6';
+            } else {
+                listBtn.classList.remove('bg-gray-300', 'text-gray-700');
+                listBtn.classList.add('bg-blue-500', 'text-white');
+                gridBtn.classList.remove('bg-blue-500', 'text-white');
+                gridBtn.classList.add('bg-gray-300', 'text-gray-700');
+                toolsGrid.className = 'space-y-4';
+            }
+            
+            renderTools();
+        }
+
+        // Modal functionality
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-backdrop')) {
+                e.target.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+                modals.forEach(modal => {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                });
+            }
+            
+            if (e.key === '/' && !e.target.matches('input, textarea')) {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    </script>
+</body>
+</html>
